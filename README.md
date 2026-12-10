@@ -10,7 +10,7 @@ DoGood helps donors find verified NGOs, offer items for personal drop-off, and m
 - [x] Mapped `User` and `Address` with a one-to-one relationship. MySQL enforces at most one address per user.
 - [x] Added the `DONOR`, `NGO_REPRESENTATIVE`, and `ADMIN` roles and the `ACTIVE` and `INACTIVE` user statuses.
 - [x] Added `UserRepository` with email lookup for registration and login.
-- [ ] Add registration with input validation, duplicate-email handling, and password hashing.
+- [x] Add registration with input validation, duplicate-email handling, and password hashing.
 - [ ] Add login, JWTs, and profile endpoints.
 
 ## Run locally
