@@ -49,4 +49,18 @@ public class User {
 
     protected User() {
     }
+
+    public static User registerDonor(String fullName, String email, String passwordHash, String phone) {
+        User user = new User();
+        user.fullName = fullName;
+        user.email = email;
+        user.passwordHash = passwordHash;
+        user.phone = phone;
+        user.role = Role.DONOR;
+        return user;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
 }
