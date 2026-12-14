@@ -11,7 +11,9 @@ DoGood helps donors find verified NGOs, offer items for personal drop-off, and m
 - [x] Added the `DONOR`, `NGO_REPRESENTATIVE`, and `ADMIN` roles and the `ACTIVE` and `INACTIVE` user statuses.
 - [x] Added `UserRepository` with email lookup for registration and login.
 - [x] Added donor registration with input validation, duplicate-email handling, and password hashing.
-- [ ] Add login, JWTs, and profile endpoints.
+- [x] Added login that verifies the email, password, and active account status.
+- [x] Issue signed JWT access tokens on login and validate them on protected requests.
+- [ ] Add protected profile endpoints.
 
 ## Run locally
 
@@ -24,3 +26,13 @@ Flyway runs migrations on startup and Hibernate validates the resulting schema. 
 Send JSON to `POST /api/users/register` with `fullName`, `email`, `password` (8–128 characters), and optional `phone`. A successful request returns `201 Created` with `userId`. Invalid input returns `400 Bad Request`, and an existing email returns `409 Conflict`.
 
 New accounts start as `DONOR` and `ACTIVE`. Donors can provide an address later when the profile or physical donation flow is built.
+
+## Login
+
+Send `email` and `password` as JSON to `POST /api/users/login`. Valid credentials for an active user return `200 OK` with `accessToken`, `tokenType` (`Bearer`), and `expiresIn` (`900` seconds). Send the token as `Authorization: Bearer <accessToken>` on protected requests. Invalid input returns `400 Bad Request`. An unknown email, wrong password, or inactive account returns `401 Unauthorized`.
+
+The `local` profile generates a signing key on startup when `DOGOOD_JWT_SECRET` is unset, so those tokens expire on restart. Set `DOGOOD_JWT_SECRET` to a Base64 value generated from at least 32 random bytes to keep tokens valid across restarts. The secret is required outside the `local` profile.
+
+## Test endpoints in Swagger UI
+
+In IntelliJ, open **Run → Edit Configurations → UserServiceApplication** and set **Active profiles** to `local`. Restart the service and open `http://localhost:8080/swagger-ui.html`. Expand an endpoint, choose **Try it out**, and click **Execute** to see its response.

@@ -1,5 +1,7 @@
 package com.dogood.user_service.entities;
 
+import com.dogood.user_service.enums.Role;
+import com.dogood.user_service.enums.UserStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -62,5 +64,17 @@ public class User {
 
     public Long getUserId() {
         return userId;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public boolean isActive() {
+        return status == UserStatus.ACTIVE;
     }
 }
