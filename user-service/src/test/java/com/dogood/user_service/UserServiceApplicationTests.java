@@ -36,6 +36,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -126,7 +127,7 @@ class UserServiceApplicationTests {
     }
 
     @Test
-    void verifiesLoginCredentialsOverHttp() throws Exception {
+    void verifiesLoginAndProfileOverHttp() throws Exception {
         String email = UUID.randomUUID() + "@example.com";
         String loginPath = "/api/users/login";
         String correctCredentials = """
@@ -135,7 +136,7 @@ class UserServiceApplicationTests {
 
         try (HttpClient client = HttpClient.newHttpClient()) {
             assertEquals(201, postJson(client, "/api/users/register", """
-                    {"fullName":"Test Donor","email":"%s","password":"test-password"}
+                    {"fullName":"Test Donor","email":"%s","password":"test-password","phone":"5550100"}
                     """.formatted(email)).statusCode());
 
             HttpResponse<String> success = postJson(client, loginPath, correctCredentials);
@@ -151,13 +152,29 @@ class UserServiceApplicationTests {
             assertEquals("DONOR", jwt.getClaimAsString("role"));
             assertEquals(Duration.ofMinutes(15), Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()));
 
-            URI protectedUri = URI.create("http://localhost:" + port + "/test/token-check");
-            HttpResponse<String> authenticated = client.send(HttpRequest.newBuilder(protectedUri)
+            URI authorityCheckUri = URI.create("http://localhost:" + port + "/test/token-check");
+            HttpResponse<String> authenticated = client.send(HttpRequest.newBuilder(authorityCheckUri)
                     .header("Authorization", "Bearer " + token).build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(200, authenticated.statusCode());
             assertEquals(userId.toString(), JsonPath.read(authenticated.body(), "$.userId"));
             List<String> authorities = JsonPath.read(authenticated.body(), "$.authorities");
             assertTrue(authorities.contains("ROLE_DONOR"));
+
+            URI protectedUri = URI.create("http://localhost:" + port + "/api/users/me");
+            HttpRequest profileRequest = HttpRequest.newBuilder(protectedUri)
+                    .header("Authorization", "Bearer " + token).build();
+            HttpResponse<String> profile = client.send(profileRequest, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, profile.statusCode());
+            assertEquals("no-store", profile.headers().firstValue("Cache-Control").orElseThrow());
+            Map<String, Object> profileFields = JsonPath.read(profile.body(), "$");
+            assertEquals(Set.of("userId", "fullName", "email", "phone", "role", "status"), profileFields.keySet());
+            assertEquals(userId.longValue(), ((Number) profileFields.get("userId")).longValue());
+            assertEquals("Test Donor", profileFields.get("fullName"));
+            assertEquals(email, profileFields.get("email"));
+            assertEquals("5550100", profileFields.get("phone"));
+            assertEquals("DONOR", profileFields.get("role"));
+            assertEquals("ACTIVE", profileFields.get("status"));
+
             assertEquals(401, client.send(HttpRequest.newBuilder(protectedUri).build(),
                     HttpResponse.BodyHandlers.discarding()).statusCode());
 
@@ -189,6 +206,7 @@ class UserServiceApplicationTests {
 
             jdbc.update("UPDATE users SET status = 'INACTIVE' WHERE email = ?", email);
             assertEquals(401, postJson(client, loginPath, correctCredentials).statusCode());
+            assertEquals(401, client.send(profileRequest, HttpResponse.BodyHandlers.discarding()).statusCode());
         } finally {
             jdbc.update("DELETE FROM users WHERE email = ?", email);
         }

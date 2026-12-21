@@ -53,17 +53,33 @@ public class User {
     }
 
     public static User registerDonor(String fullName, String email, String passwordHash, String phone) {
+        return createAccount(fullName, email, passwordHash, phone, Role.DONOR);
+    }
+
+    public static User createAccount(String fullName, String email, String passwordHash, String phone, Role role) {
         User user = new User();
         user.fullName = fullName;
         user.email = email;
         user.passwordHash = passwordHash;
         user.phone = phone;
-        user.role = Role.DONOR;
+        user.role = role;
         return user;
     }
 
     public Long getUserId() {
         return userId;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhone() {
+        return phone;
     }
 
     public String getPasswordHash() {
@@ -72,6 +88,10 @@ public class User {
 
     public Role getRole() {
         return role;
+    }
+
+    public UserStatus getStatus() {
+        return status;
     }
 
     public boolean isActive() {

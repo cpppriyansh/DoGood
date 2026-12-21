@@ -1,6 +1,13 @@
 # DoGood
 
-DoGood helps donors find verified NGOs, offer items for personal drop-off, and make monetary donations through Razorpay test mode. The project is currently building `user-service` first.
+DoGood helps donors find verified NGOs and their current needs. This repository contains the user and NGO services. The donation and Razorpay services are planned.
+
+| Service | Local Swagger UI | Responsibilities |
+| --- | --- | --- |
+| `user-service` | [Port 8080](http://localhost:8080/swagger-ui.html) | Registration, login, JWTs, profiles and local test accounts |
+| [`ngo-service`](ngo-service/README.md) | [Port 8081](http://localhost:8081/swagger-ui.html) | NGO verification, directory, requests, capacity and reporting |
+
+See the [development log](WORKLOG.md) for decisions and verification results. The [NGO setup guide](ngo-service/README.md) explains how to run both services together.
 
 ## Progress
 
@@ -13,7 +20,11 @@ DoGood helps donors find verified NGOs, offer items for personal drop-off, and m
 - [x] Added donor registration with input validation, duplicate-email handling, and password hashing.
 - [x] Added login that verifies the email, password, and active account status.
 - [x] Issue signed JWT access tokens on login and validate them on protected requests.
-- [ ] Add protected profile endpoints.
+- [x] Added `GET /api/users/me` to read the signed-in user's profile.
+- [x] Added opt-in demo accounts for representatives and admins.
+- [x] Added NGO submission, admin review and the public verified directory.
+- [x] Added item requests, reservations, receipts, distribution records and payment utilization checks.
+- [ ] Connect the donation and payment services to the NGO APIs and payment event consumer.
 
 ## Run locally
 
@@ -31,8 +42,10 @@ New accounts start as `DONOR` and `ACTIVE`. Donors can provide an address later 
 
 Send `email` and `password` as JSON to `POST /api/users/login`. Valid credentials for an active user return `200 OK` with `accessToken`, `tokenType` (`Bearer`), and `expiresIn` (`900` seconds). Send the token as `Authorization: Bearer <accessToken>` on protected requests. Invalid input returns `400 Bad Request`. An unknown email, wrong password, or inactive account returns `401 Unauthorized`.
 
-The `local` profile generates a signing key on startup when `DOGOOD_JWT_SECRET` is unset, so those tokens expire on restart. Set `DOGOOD_JWT_SECRET` to a Base64 value generated from at least 32 random bytes to keep tokens valid across restarts. The secret is required outside the `local` profile.
+For both services, use the same Base64 signing key generated from at least 32 random bytes. The `local` profile reads the ignored configuration files in `.local/`. Set `DOGOOD_JWT_SECRET` to override the key in both processes. When run alone under `local` without any key, the user service generates one at startup and those tokens expire on restart.
 
 ## Test endpoints in Swagger UI
 
 In IntelliJ, open **Run → Edit Configurations → UserServiceApplication** and set **Active profiles** to `local`. Restart the service and open `http://localhost:8080/swagger-ui.html`. Expand an endpoint, choose **Try it out**, and click **Execute** to see its response.
+
+To test `GET /api/users/me`, log in through Swagger and copy the `accessToken`. Click **Authorize**, paste the token value, and execute `GET /api/users/me`. The endpoint returns the current user's ID, full name, email, phone, role, and status. A missing or invalid token or an inactive account returns `401 Unauthorized`.

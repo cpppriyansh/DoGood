@@ -1,0 +1,21 @@
+CREATE TABLE ngos (
+    ngo_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    registration_number VARCHAR(80) NOT NULL UNIQUE,
+    description VARCHAR(2000) NOT NULL,
+    contact_email VARCHAR(255) NOT NULL,
+    phone VARCHAR(30) NOT NULL,
+    street VARCHAR(255) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL,
+    pincode VARCHAR(12) NOT NULL,
+    latitude DECIMAL(9,6) NOT NULL,
+    longitude DECIMAL(9,6) NOT NULL,
+    representative_id BIGINT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    reviewed_by BIGINT,
+    reviewed_at TIMESTAMP(6),
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    INDEX idx_ngos_status (status, ngo_id),
+    CONSTRAINT chk_ngo_status CHECK (status IN ('PENDING', 'VERIFIED', 'REJECTED'))
+);
