@@ -6,6 +6,9 @@ DoGood helps donors find verified NGOs and their current needs. This repository 
 | --- | --- | --- |
 | `user-service` | [Port 8080](http://localhost:8080/swagger-ui.html) | Registration, login, JWTs, profiles and local test accounts |
 | [`ngo-service`](ngo-service/README.md) | [Port 8081](http://localhost:8081/swagger-ui.html) | NGO verification, directory, requests, capacity and reporting |
+| Service | Local Swagger UI | Responsibilities |
+|---|---|---|
+| `donation-service` | [Port 8082](http://localhost:8082/swagger-ui/index.html) | Money and item donations, donation status management, donation history and payment records |
 
 See the [development log](WORKLOG.md) for decisions and verification results. The [NGO setup guide](ngo-service/README.md) explains how to run both services together.
 
@@ -49,3 +52,35 @@ For both services, use the same Base64 signing key generated from at least 32 ra
 In IntelliJ, open **Run → Edit Configurations → UserServiceApplication** and set **Active profiles** to `local`. Restart the service and open `http://localhost:8080/swagger-ui.html`. Expand an endpoint, choose **Try it out**, and click **Execute** to see its response.
 
 To test `GET /api/users/me`, log in through Swagger and copy the `accessToken`. Click **Authorize**, paste the token value, and execute `GET /api/users/me`. The endpoint returns the current user's ID, full name, email, phone, role, and status. A missing or invalid token or an inactive account returns `401 Unauthorized`.
+
+### Donation Service
+
+- [x] Created the Maven `donation-service` project using Java 21 and Spring Boot.
+- [x] Configured the service to run on port `8082`.
+- [x] Connected the service to the local MySQL database `dogood_donation_db`.
+- [x] Configured Flyway database migration and Hibernate schema validation.
+- [x] Created database tables for `donations`, `donation_items`, `payments`, and `donation_status_history`.
+- [x] Created Donation, DonationItem, Payment, and DonationStatusHistory entities.
+- [x] Added DonationType and DonationStatus enums.
+- [x] Implemented donation creation for money donations.
+- [x] Implemented item donation creation with support for multiple items in a single donation.
+- [x] Added APIs to retrieve all donations, donations by ID, donor ID, and NGO ID.
+- [x] Implemented donation update and cancellation functionality.
+- [x] Added an API to retrieve all items associated with a donation.
+- [x] Implemented NGO donation decision APIs to accept or decline donations.
+- [x] Added an API to mark accepted item donations as received.
+- [x] Implemented automatic donation status history tracking for accept, decline, receive, and cancel operations.
+- [x] Added an API to retrieve donation status history using a response DTO.
+- [x] Implemented payment creation for money donations with an initial `PENDING` status.
+- [x] Added an API to retrieve payment details using donation ID.
+- [x] Implemented payment status updates for development and testing (`SUCCESS` and `FAILED`).
+- [x] Created request and response DTOs for donation, item donation, payment, and status history operations.
+- [x] Added repositories, service interfaces, service implementations, controllers, validation, and exception handling.
+- [x] Tested the implemented APIs using Swagger UI and verified database records in MySQL.
+
+**Pending work:**
+- [ ] Integrate a real payment gateway such as Razorpay.
+- [ ] Implement secure payment verification and webhook handling.
+- [ ] Synchronize successful payment events with the donation workflow.
+- [ ] Implement donation allocation and distribution workflows.
+- [ ] Integrate Donation Service with User Service and NGO Service.
